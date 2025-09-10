@@ -1,0 +1,122 @@
+// ===== Login =====
+function login() {
+  const user = document.getElementById("username").value;
+  const pass = document.getElementById("password").value;
+
+  if (user === "admin" && pass === "1234") {
+    window.location.href = "dashboard.html";
+  } else {
+    alert("Sai tài khoản hoặc mật khẩu!");
+  }
+}
+
+// ===== Dashboard =====
+function setStatus(id, text, color) {
+  const status = document.getElementById("status" + id);
+  if (status) {
+    status.textContent = text;
+    status.style.color = color;
+  }
+}
+
+function startPhone(id) {
+  setStatus(id, "Online", "limegreen");
+  savePhones();
+  alert("Máy ảo " + id + " đã khởi động!");
+}
+
+function stopPhone(id) {
+  setStatus(id, "Offline", "red");
+  savePhones();
+  alert("Máy ảo " + id + " đã tắt!");
+}
+
+function restartPhone(id) {
+  setStatus(id, "Restarting...", "orange");
+  setTimeout(() => {
+    setStatus(id, "Online", "limegreen");
+    savePhones();
+    alert("Máy ảo " + id + " đã khởi động lại!");
+  }, 2000);
+}
+
+function deletePhone(id) {
+  if (confirm("Bạn có chắc muốn xóa máy này?")) {
+    const div = document.getElementById("phone" + id);
+    if (div) {
+      div.remove();
+      savePhones();
+      alert("Máy ảo đã được xóa!");
+    }
+  }
+}
+
+function addPhone() {
+  const name = document.getElementById("newPhoneName").value;
+  if (!name) {
+    alert("Nhập tên máy trước!");
+    return;
+  }
+
+  const id = Date.now();
+  createPhoneBox(id, name, "Offline", "red");
+  document.getElementById("newPhoneName").value = "";
+  savePhones();
+}
+
+function createPhoneBox(id, name, status = "Offline", color = "red") {
+  const phoneList = document.getElementById("phoneList");
+
+  const div = document.createElement("div");
+  div.className = "phone-box";
+  div.id = "phone" + id;
+
+  div.innerHTML = `
+    <h3>${name}</h3>
+    <p>Trạng thái: <span class="status" id="status${id}" style="color:${color};">${status}</span></p>
+    <button onclick="startPhone('${id}')">Start</button>
+    <button onclick="stopPhone('${id}')">Stop</button>
+    <button onclick="restartPhone('${id}')">Restart</button>
+    <button onclick="deletePhone('${id}')">Delete</button>
+  `;
+
+  phoneList.appendChild(div);
+}
+
+function savePhones() {
+  const phoneList = document.getElementById("phoneList").children;
+  const phones = [];
+
+  for (let phone of phoneList) {
+    const id = phone.id.replace("phone", "");
+    const name = phone.querySelector("h3").textContent;
+    const statusEl = phone.querySelector(".status");
+    const status = statusEl.textContent;
+    const color = statusEl.style.color;
+    phones.push({ id, name, status, color });
+  }
+
+  localStorage.setItem("ugPhones", JSON.stringify(phones));
+}
+
+function loadPhones() {
+  const saved = localStorage.getItem("ugPhones");
+  if (saved) {
+    const phones = JSON.parse(saved);
+    for (let phone of phones) {
+      createPhoneBox(phone.id, phone.name, phone.status, phone.color);
+    }
+  } else {
+    // tạo máy mặc định
+    createPhoneBox(9, "Máy ảo Android 9");
+    createPhoneBox(10, "Máy ảo Android 10");
+    createPhoneBox(11, "Máy ảo Android 11");
+    savePhones();
+  }
+}
+
+window.onload = function () {
+  if (document.getElementById("phoneList")) {
+    loadPhones();
+  }
+};

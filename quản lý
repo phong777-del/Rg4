@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>UGPhone - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="dashboard">
+    <img src="logo.png" alt="UGPhone Logo" style="width:100px; margin-bottom:15px;">
+    <h1>UGPhone - Cloud Phone</h1>
+    <p>Quản lý máy ảo Android của bạn</p>
+
+    <div class="add-box">
+      <input type="text" id="newPhoneName" placeholder="Tên máy (vd: Android 12)">
+      <button onclick="addPhone()">Thêm máy</button>
+    </div>
+
+    <div class="phone-list" id="phoneList"></div>
+  </div>
+</body>
+</html>
